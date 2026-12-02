@@ -592,10 +592,39 @@ def test_get_extension_from_file_path_or_url(path_or_url, extension):
                 ["delete", ["data", 1], None],
             ],
         ),
+        (
+            [[1, 2, 3], [4, 5, 6]],
+            [[1, 2], [4, 5]],
+            [
+                ["delete", [0, 2], None],
+                ["delete", [1, 2], None],
+            ],
+        ),
+        (
+            [[[1, 2], [3, 4]], [[5, 6], [7, 8]]],
+            [[[1], [3]], [[5], [7]]],
+            [
+                ["delete", [0, 0, 1], None],
+                ["delete", [0, 1, 1], None],
+                ["delete", [1, 0, 1], None],
+                ["delete", [1, 1, 1], None],
+            ],
+        ),
     ],
 )
 def test_diff(old, new, expected_diff):
     assert diff(old, new) == expected_diff
+
+
+def test_diff_roundtrip_nested_list_deletes():
+    from gradio_client.utils import apply_diff
+
+    for previous, current in [
+        ([[1, 2, 3], [4, 5, 6]], [[1, 2], [4, 5]]),
+        ([[1, 2, 3, 4], [5, 6, 7, 8]], [[1], [5, 6]]),
+        ([[[1, 2], [3, 4]], [[5, 6], [7, 8]]], [[[1], [3]], [[5], [7]]]),
+    ]:
+        assert apply_diff(previous, diff(previous, current)) == current
 
 
 class TestFunctionParams:
